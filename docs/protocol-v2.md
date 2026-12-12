@@ -51,7 +51,8 @@ envelope，让 Cloud 看到的是 *Runtime / Control / Trajectory / Mission*，�
 | **`control`** | V→C | `robots/{id}/control/command` | `ControlCommandPayload` |
 | **`trajectory`** | V→C | `robots/{id}/planning/trajectory` | `TrajectoryPayload` |
 | **`mission_command`** | C→V | `robots/{id}/missions/command` | `MissionCommandPayload` |
-| **`mission_feedback`** | V→C | `robots/{id}/missions/feedback` | `MissionFeedbackPayload` |
+| **`mission_feedback`** | V→C | `robots/{id}/missions/cancel` | C→V | `mission_cancel` |
+| `robots/{id}/missions/feedback` | `MissionFeedbackPayload` |
 | **`mission_result`** | V→C | `robots/{id}/missions/result` | `MissionResultPayload` |
 | **`emergency_stop`** | C→V | `robots/{id}/emergency_stop` | `{ "value": true \| false }` |
 
@@ -153,6 +154,10 @@ envelope，让 Cloud 看到的是 *Runtime / Control / Trajectory / Mission*，�
 ```json
 { "success": true, "final_state": "ARRIVED", "reason": "goal reached" }
 ```
+
+### 任务取消
+
+`mission_cancel`：平台向机器人发送，topic 为 `robots/{id}/missions/cancel`，payload 为 `{ "mission_id": "m-002" }`。取消请求不等于取消完成，最终状态以机器人反馈为准。
 
 ## MQTT topic 速查
 
