@@ -1,6 +1,10 @@
-# ROS2Drive Cloud
+# RoboFleet
 
-ROS2Drive 的网页控制台与车云网关。默认打开四种场景演示，也可连接已有后端读取车端状态、下发 FollowRoute 任务、暂停、取消和请求软件急停。
+轻量级机器人连接、状态与地图监控、任务及指令下发平台。ROS2Drive 是可选接入端，而非平台依赖。默认打开四种场景演示，也可连接已有后端读取车端状态、下发 FollowRoute 任务、暂停、取消和请求软件急停。
+
+## 产品范围
+
+仅维护机器人连接与心跳、状态和地图展示、任务下发与反馈、基础指令与确认。沿用 MQTT 与现有 [v2 协议](docs/protocol-v2.md)，以 `robot_contracts/` 为代码契约，不新增平行协议。详见 [维护范围](docs/roadmap.md)。不新增自动调度、地图编辑、规划仿真、账号系统或云服务器；其他机器人联调按需开展。
 
 ## 车队只读监控
 
@@ -10,7 +14,7 @@ ROS2Drive 的网页控制台与车云网关。默认打开四种场景演示，�
 
 ## 先看网页
 
-[打开控制台](https://frankwang98.github.io/ROS2Drive-Cloud/)。无需本地 Docker；默认操作仅作用于模拟车辆。
+[打开控制台](https://frankwang98.github.io/RoboFleet/)。无需本地 Docker；默认操作仅作用于模拟车辆。
 
 `site/` 是当前前端，`main` 更新由本仓库 `.github/workflows/pages.yml` 独立发布。个人主页仓库不再同步代码。GitHub Pages 仅托管静态前端，不运行 Python、MQTT 或 ROS。
 
