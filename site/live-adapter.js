@@ -26,7 +26,7 @@ export class LiveAdapter {
  changeScene(id){this.sceneId=id;this.state.sceneId=id;}
  async dispatch(){const missionId=`cloud-${Date.now()}-${crypto.randomUUID().slice(0,8)}`,s=this.scene;
   const route=s.route.map((p,i)=>{const q=s.route[Math.min(i+1,s.route.length-1)],prev=s.route[Math.max(0,i-1)];return{x:p.x,y:p.y,theta:Math.atan2(q.y-prev.y,q.x-prev.x)};});
-  const res=await this.request(this.path('missions'),{mission_id:missionId,mission_type:1,route,speed_limit:s.speed,goal_tolerance:.9,timeout_s:s.closed?0:600,allow_preempt:true});
+  const res=await this.request(this.path('missions'),{mission_id:missionId,mission_type:1,route,speed_limit:s.speed,goal_tolerance:.9,timeout_s:s.closed?0:600,allow_preempt:false});
   this.onEvent(this.robotId,res.status,`${missionId} · 请求状态`);return `任务请求 ${res.status}；是否接受以车端状态为准`;
  }
  async pause(){const paused=this.state.vehicles[0].mission==='PAUSED';const res=await this.request(`/api/v1/robots/${encodeURIComponent(this.robotId)}/commands`,{action:'set_paused',value:!paused});return `暂停/恢复请求 ${res.status||res.error}`;}
