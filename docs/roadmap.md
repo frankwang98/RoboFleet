@@ -1,53 +1,23 @@
-# All-in-One Autonomous Driving Platform Roadmap
+# RoboFleet 维护范围
 
-目标：将 `ros2_car` 与 `robot_platform` 建设为可教学、可演示、可扩展的车云一体参考实现。
+目标：轻量级机器人连接、监控与任务/指令下发，不绑定 ROS2Drive。
 
-## Milestone 1 — Correctness
+| 范围 | 最低验收 |
+| --- | --- |
+| 连接 | 多机器人 ID 隔离、心跳、离线与重连 |
+| 状态 | 位姿、速度、运行状态、当前故障；过期数据标记未知 |
+| 地图 | 展示地图、车辆及路线；明确坐标系，不编辑地图 |
+| 任务 | FollowRoute 下发、取消、执行反馈及最终结果 |
+| 指令 | 暂停、恢复及 ACK；软件急停仅为请求，不替代硬件安全系统 |
 
-- [x] 将暂停命令改为明确的 `set_paused(bool)` 语义
-- [x] ROS2 发布 `nav_msgs/Odometry`，Gateway 输出完整车辆状态
-- [x] MQTT 成为默认且唯一的车云数据面，ZMQ 仅保留为显式实验选项
-- [x] Backend 状态按 `robot_id` 隔离
-- [x] MQTT topic 收敛为 telemetry/events/commands/command_ack/heartbeat
-- [x] Command ACK、状态机、超时和幂等基础链路
-- [x] Heartbeat、last_seen 和离线判定
-- [x] 正确性阶段 Kubernetes Backend 固定为单副本
+## 协议
 
-## Milestone 2 — Architecture
+沿用 [v2](protocol-v2.md) MQTT JSON envelope 和 `robot_contracts/`，不创建第二套协议。最小接入使用 heartbeat、telemetry（位姿/速度）、runtime_status、mission_command、mission_feedback、mission_result、commands、command_ack；fault 与 trajectory 按展示需求使用。其余已有类型保留兼容，不作为新增接入的必选项。任务与指令必须关联 ID，处理重复、超时及断线，不将发送成功当作执行成功。控制消息不得 retained；重连不自动重放过期任务。协议变更须同步代码、文档与契约测试。
 
-- [x] 建立 `robot_contracts` 与版本化 Envelope
-- [ ] 建立无 ROS 依赖的 domain 层
-- [ ] 建立统一 `VehicleRuntime`
-- [ ] 拆分 `RingRoadSimNode`（ROS wiring 控制在 100–200 行）
-- [ ] 拆分 Gateway 的 ROS、MQTT、telemetry、command 模块
-- [ ] 建立 `MissionManager`
-- [ ] 统一 `VehicleState`、`Trajectory` 和 planner/controller 接口
-- [ ] 参数 YAML 化并增加校验
+## 维护策略
 
-## Milestone 3 — Platform
+复用现有 FastAPI、MQTT、静态 Web 和本地部署。保留已有适配器，后续联调按需进行。暂不开发自动调度、交通管制、地图编辑、路径规划、仿真、Redis/Kubernetes 扩容、账号或报表。不直接暴露无鉴权控制接口到公网。
 
-- [ ] Robot Registry 与 desired/reported/observed 状态
-- [ ] Mission、Command、Event、Telemetry 服务/API
-- [ ] Redis 快照和云内事件流
-- [ ] Backend 无状态化并恢复多副本
-- [ ] 多机器人 E2E
-- [ ] Fleet / Robot / Map / Mission / Debug 页面
+## 验证
 
-## Milestone 4 — Engineering
-
-- [ ] Unit / Contract / Integration / ROS / E2E 测试体系
-- [ ] Structured logging、metrics、health、tracing
-- [ ] 格式化、静态检查、测试、镜像和 E2E CI
-- [x] Docker Compose 一键验收环境（mock 链路已验证，真实 ROS2 待人工验收）
-
-## Milestone 5 — Teaching
-
-- [ ] 架构、协议、时序和代码导读文档
-- [ ] Normal、Obstacle、Planning Failure、Network Loss、Retry、Restart、Multi-Robot、E-Stop 场景
-- [ ] 故障注入与 Replay
-- [ ] 教程、截图和演示视频
-
-## 当前验收原则
-
-每项必须同时具备：明确契约、实现、自动化测试和文档；不以“代码已写但链路未验证”作为完成。
-
+以现有契约测试、后端测试和模拟机器人任务闭环为基础；真实机器人/ROS2 联调不视为已完成，需单独验证。
