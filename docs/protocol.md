@@ -1,6 +1,6 @@
 # 消息协议
 
-> 本文是旧版逐 topic 协议存档。当前实现请参阅 [车云消息协议 v1](protocol-v1.md)。
+> 本文是旧版逐 topic 协议存档。当前实现请参阅 [车云消息协议 v2](protocol-v2.md)。
 
 本文档定义 Robot Cloud Platform 各层之间的消息格式。
 
