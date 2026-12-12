@@ -26,3 +26,15 @@ def test_fleet_discovers_typed_only_and_expires(monkeypatch):
 def test_specific_fleet_route_precedes_robot_id():
     paths = [route.path for route in robot.v1_router.routes]
     assert paths.index('/api/v1/robots/fleet-snapshot') < paths.index('/api/v1/robots/{robot_id}')
+
+
+def test_fleet_robot_state_isolation(monkeypatch):
+    registry, typed = RobotRegistry(), TypedStateStore()
+    monkeypatch.setattr(robot, 'robot_registry', registry)
+    monkeypatch.setattr(robot, 'typed_state', typed)
+    for rid, state in [('a', 'RUNNING'), ('b', 'IDLE')]:
+        registry.heartbeat(rid)
+        typed.update(rid, 'runtime_status', {'runtime_state': state})
+    rows = {s['robot']['robot_id']: s for s in robot.fleet_snapshot()['robots']}
+    assert rows['a']['typed']['runtime_status']['payload']['runtime_state'] == 'RUNNING'
+    assert rows['b']['typed']['runtime_status']['payload']['runtime_state'] == 'IDLE'
